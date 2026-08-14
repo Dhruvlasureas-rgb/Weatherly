@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Weatherly - Atmospheric Clarity Weather Dashboard</title>
+  <meta name="description" content="Clean, responsive weather dashboard showing real-time atmospheric clarity data, temperature, humidity, wind, and forecast."/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#0f172a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "surface-container": "#f1f5f9",
+            "primary-container": "#4f46e5",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#dad7ff",
+            "primary": "#4338ca",
+            "tertiary-container": "#4b4dd8",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#001a42",
+            "tertiary": "#3130c0",
+            "on-background": "#0f172a",
+            "surface-container-low": "#f8fafc",
+            "surface-dim": "#cbd5e1",
+            "surface-variant": "#e2e8f0",
+            "secondary-fixed": "#dbeafe",
+            "inverse-surface": "#1e293b",
+            "inverse-primary": "#c7d2fe",
+            "surface-container-high": "#e2e8f0",
+            "surface-bright": "#ffffff",
+            "on-tertiary-container": "#d9d8ff",
+            "secondary-fixed-dim": "#bfdbfe",
+            "on-primary": "#ffffff",
+            "background": "#f8fafc",
+            "primary-fixed": "#e0e7ff",
+            "inverse-on-surface": "#f8fafc",
+            "on-tertiary-fixed": "#07006c",
+            "secondary-container": "#2563eb",
+            "error": "#dc2626",
+            "on-primary-fixed": "#1e1b4b",
+            "surface-tint": "#4f46e5",
+            "on-secondary-fixed-variant": "#1d4ed8",
+            "primary-fixed-dim": "#c7d2fe",
+            "outline-variant": "#e2e8f0",
+            "on-primary-fixed-variant": "#3730a3",
+            "surface-container-highest": "#cbd5e1",
+            "surface": "#ffffff",
+            "on-error": "#ffffff",
+            "error-container": "#fee2e2",
+            "tertiary-fixed": "#e0e7ff",
+            "on-surface-variant": "#64748b",
+            "secondary": "#2563eb",
+            "outline": "#94a3b8",
+            "tertiary-fixed-dim": "#c7d2fe",
+            "on-secondary-container": "#eff6ff",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.375rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "2xl": "1.25rem",
+            "3xl": "1.75rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "sans": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+            "display": ["Plus Jakarta Sans", "sans-serif"]
+          },
+          "boxShadow": {
+            "glass": "0 8px 32px 0 rgba(31, 38, 135, 0.05)",
+            "glass-hover": "0 14px 40px 0 rgba(79, 70, 229, 0.10)",
+            "dropdown": "0 20px 40px -15px rgba(15, 23, 42, 0.12)"
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      background-color: #f8fafc;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(147, 197, 253, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    
+    .weather-hero-gradient {
+      background: linear-gradient(135deg, rgba(238, 242, 255, 0.85) 0%, rgba(224, 231, 255, 0.65) 50%, rgba(241, 245, 249, 0.9) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .float-animation {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Custom Scrollbar for suggestions */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-sans antialiased pb-24 md:pb-8 relative min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+  
+  <!-- Floating Toast Error Notification -->
+  <div id="errorToast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4 scale-95 max-w-md w-[92%]">
+    <div class="glass-panel bg-red-50/90 dark:bg-red-950/80 text-red-900 dark:text-red-200 border border-red-200 dark:border-red-800/60 rounded-2xl px-4 py-3.5 shadow-2xl flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/60 flex items-center justify-center text-red-600 dark:text-red-400 shrink-0">
+        <span class="material-symbols-outlined text-lg">error</span>
+      </div>
+      <p id="errorMessage" class="text-sm font-medium flex-1">City not found. Please try another city.</p>
+    </div>
+  </div>
+
+  <div>
+    <!-- Top Navigation Bar -->
+    <header class="glass-panel w-full top-0 border-b border-slate-200/60 sticky z-40 transition-all">
+      <div class="flex justify-between items-center px-4 md:px-8 py-3.5 max-w-7xl mx-auto">
+        <!-- Logo -->
+        <div class="flex items-center gap-2.5 cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">cloud</span>
+          </div>
+          <div>
+            <h1 class="text-xl md:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
+              Weatherly
+              <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200/60 hidden sm:inline-block">Pro</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Desktop Search Bar with Autocomplete Dropdown -->
+        <div id="desktopSearchContainer" class="hidden md:flex flex-1 max-w-md mx-8 relative">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xl">location_on</span>
+            <input id="searchInput" class="w-full bg-white/90 border border-slate-200/80 rounded-full py-2.5 pl-11 pr-24 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/60 text-sm text-slate-800 placeholder-slate-400 transition-all shadow-sm" placeholder="Search city (e.g. Pune, London)..." type="text" autocomplete="off"/>
+            <button id="searchBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-primary hover:bg-indigo-700 text-white rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition-all duration-150 active:scale-95 shadow-sm shadow-indigo-500/20 flex items-center gap-1">
+              <span>Search</span>
+            </button>
+          </div>
+
+          <!-- Autocomplete Dropdown Menu -->
+          <ul id="desktopSuggestions" class="hidden absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-2xl border border-slate-200/80 rounded-2xl shadow-dropdown py-2 z-50 max-h-72 overflow-y-auto custom-scroll transition-all duration-200 divide-y divide-slate-100">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- Mobile Search Toggle Button -->
+        <button id="mobileSearchToggle" class="md:hidden text-indigo-600 p-2.5 rounded-xl hover:bg-indigo-50/80 transition-colors active:scale-95" aria-label="Toggle mobile search">
+          <span class="material-symbols-outlined text-2xl">search</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Mobile Search Container -->
+      <div id="mobileSearchContainer" class="hidden md:hidden px-4 pb-3.5 pt-1 border-t border-slate-200/60">
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xl">location_on</span>
+          <input id="mobileSearchInput" class="w-full bg-white border border-slate-200 rounded-full py-2.5 pl-11 pr-24 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-sm text-slate-800 placeholder-slate-400 shadow-sm" placeholder="Search city..." type="text" autocomplete="off"/>
+          <button id="mobileSearchBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-primary text-white rounded-full px-4 py-1.5 text-xs font-semibold hover:bg-indigo-700 transition-all active:scale-95 shadow-sm">Search</button>
+          
+          <!-- Mobile Autocomplete Dropdown -->
+          <ul id="mobileSuggestions" class="hidden absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-2xl border border-slate-200 rounded-2xl shadow-dropdown py-2 z-50 max-h-60 overflow-y-auto custom-scroll divide-y divide-slate-100">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-8 flex flex-col lg:flex-row gap-6 relative">
+      
+      <!-- Subtle Loading Overlay -->
+      <div id="loadingOverlay" class="absolute inset-0 glass-panel rounded-3xl z-30 flex flex-col items-center justify-center transition-all duration-300 opacity-0 pointer-events-none min-h-[350px]">
+        <div class="w-12 h-12 border-4 border-indigo-200 border-t-primary rounded-full animate-spin mb-3"></div>
+        <p class="text-sm text-slate-700 font-medium tracking-wide">Fetching atmospheric clarity data...</p>
+      </div>
+
+      <!-- Left Column: Current Weather Hero & Details -->
+      <div class="flex-1 flex flex-col gap-6">
+        
+        <!-- Hero Weather Card -->
+        <section id="mainWeatherCard" class="weather-hero-gradient border border-white/80 rounded-3xl p-6 md:p-8 shadow-glass hover:shadow-glass-hover transition-all duration-300 relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-56 h-56 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="space-y-3">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-slate-200/60 shadow-xs mb-3">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-600">Live Atmospheric Data</span>
+                </div>
+                <h2 id="cityName" class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Pune, IN</h2>
+                <p id="weatherTime" class="text-xs md:text-sm text-slate-500 font-medium mt-0.5">Thursday, Aug 13 • 10:30 PM</p>
+              </div>
+
+              <!-- Main Temperature -->
+              <div class="flex items-baseline gap-2 pt-2">
+                <span id="tempValue" class="text-7xl md:text-8xl font-extrabold tracking-tight text-primary leading-none">23°</span>
+                <span id="tempUnit" class="text-2xl md:text-3xl font-semibold text-slate-400">C</span>
+              </div>
+
+              <!-- Condition Badge -->
+              <div id="weatherCondition" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/70 border border-slate-200/60 text-slate-800 text-sm md:text-base font-semibold shadow-xs">
+                <span class="material-symbols-outlined text-secondary text-xl" style="font-variation-settings: 'FILL' 1;">partly_cloudy_day</span>
+                <span>Broken Clouds</span>
+              </div>
+            </div>
+
+            <!-- 3D Weather Illustration -->
+            <div class="hidden md:block shrink-0">
+              <img id="weatherIllustration" alt="Weather condition icon" class="w-48 h-48 object-contain drop-shadow-2xl float-animation" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkjMjiruoYqFCXrzRVrXPg6WOewOHk27PXwTxTC0XAaKoJh_HBWCwIuOMr3BmWuTZ_Qo_iFXXC9A57LmcvS2Ctn9OrrMO6HujCnrbnfDS_m9uogBSKTOaTCfYGVqy7uor8edL-SQ1oztBcAC_gadws9i6xGONjo0fWolsVdBffsb0lC6nsW5nAo24uFKqj08_goRWClPBCPf8xdA1UFRzkzX41vdx3PAeiMOnvrgt76LUUssdTxy4wkw"/>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weather Details Grid -->
+        <section id="weatherDetailsGrid" class="grid grid-cols-2 gap-4 md:gap-6">
+          
+          <!-- Humidity Card -->
+          <div class="glass-panel rounded-2xl p-5 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between group">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Humidity</span>
+              <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-lg">water_drop</span>
+              </div>
+            </div>
+            <div>
+              <span id="humidityValue" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">76%</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full mt-4 overflow-hidden">
+              <div id="humidityBar" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-700" style="width: 76%;"></div>
+            </div>
+          </div>
+
+          <!-- Wind Speed Card -->
+          <div class="glass-panel rounded-2xl p-5 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between group">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Wind Speed</span>
+              <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-lg">air</span>
+              </div>
+            </div>
+            <div>
+              <span id="windSpeedValue" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">14 <span class="text-xs font-medium text-slate-400">km/h</span></span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-3">
+              <span class="text-[11px] text-slate-400 uppercase font-medium">Direction:</span>
+              <span id="windDirValue" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">W</span>
+            </div>
+          </div>
+
+          <!-- Feels Like Card -->
+          <div class="glass-panel rounded-2xl p-5 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between group">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Feels Like</span>
+              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-lg">thermostat</span>
+              </div>
+            </div>
+            <div>
+              <span id="feelsLikeValue" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">24°</span>
+            </div>
+            <p id="feelsLikeDesc" class="text-xs text-slate-500 font-medium mt-3 truncate">Similar to actual temperature</p>
+          </div>
+
+          <!-- Visibility Card -->
+          <div class="glass-panel rounded-2xl p-5 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between group">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Visibility</span>
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-lg">visibility</span>
+              </div>
+            </div>
+            <div>
+              <span id="visibilityValue" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">10 <span class="text-xs font-medium text-slate-400">km</span></span>
+            </div>
+            <p id="visibilityDesc" class="text-xs text-slate-500 font-medium mt-3 truncate">Clear visual distance</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: 5-Day Forecast -->
+      <aside class="w-full lg:w-88 flex flex-col gap-6 shrink-0">
+        <div class="glass-panel rounded-3xl p-6 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-indigo-50 text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-base">calendar_month</span>
+                </div>
+                <span>5-Day Forecast</span>
+              </h3>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">Next Days</span>
+            </div>
+
+            <!-- Forecast Rows -->
+            <div id="forecastList" class="flex flex-col gap-1">
+              <!-- Dynamically populated -->
+              <div class="flex items-center justify-between py-3 border-b border-slate-100 rounded-xl px-3 -mx-2">
+                <span class="font-medium text-sm text-slate-800 w-24">Tomorrow</span>
+                <div class="flex items-center justify-center flex-1">
+                  <span class="material-symbols-outlined text-secondary">cloud</span>
+                </div>
+                <div class="flex items-center gap-2.5 w-24 justify-end">
+                  <span class="text-sm font-semibold text-slate-800">26°</span>
+                  <span class="text-xs text-slate-400">22°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+            <span class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Synchronized Live
+            </span>
+            <span class="font-medium">Metric (°C, km/h)</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Bottom Nav Bar for Mobile Quick Navigation -->
+  <nav class="glass-panel fixed bottom-0 w-full z-40 rounded-t-2xl shadow-2xl flex justify-around items-center py-2.5 px-4 md:hidden border-t border-slate-200/80">
+    <button onclick="document.getElementById('searchInput')?.focus() || window.scrollTo({top:0, behavior:'smooth'})" class="flex flex-col items-center justify-center bg-primary text-white rounded-xl px-4 py-1.5 active:scale-95 transition-all shadow-xs">
+      <span class="material-symbols-outlined text-lg">wb_sunny</span>
+      <span class="text-[10px] font-semibold mt-0.5">Today</span>
+    </button>
+    <button onclick="document.getElementById('forecastList')?.scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center justify-center text-slate-500 hover:text-primary active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-lg">calendar_month</span>
+      <span class="text-[10px] font-semibold mt-0.5">Forecast</span>
+    </button>
+    <button onclick="document.getElementById('mobileSearchToggle')?.click()" class="flex flex-col items-center justify-center text-slate-500 hover:text-primary active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-lg">search</span>
+      <span class="text-[10px] font-semibold mt-0.5">Search</span>
+    </button>
+  </nav>
+
+  <!-- Client JavaScript -->
+  <script src="/app.js"></script>
+</body>
+</html>
